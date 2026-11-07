@@ -1,0 +1,26 @@
+{
+  "lang": "php",
+  "extensions": [".php"],
+  "rules": [
+    {
+      "name": "domain",
+      "paths": ["app/Modules/*/Domain/**", "app/Shared/Domain/**"],
+      "forbid": ["\\\\(Application|Infrastructure|Presentation)\\\\", "^Illuminate\\\\", "^Laravel\\\\", "^Livewire\\\\"]
+    },
+    {
+      "name": "application",
+      "paths": ["app/Modules/*/Application/**", "app/Shared/Application/**"],
+      "forbid": ["\\\\(Infrastructure|Presentation)\\\\", "^Illuminate\\\\(Http|Database|Routing|Support\\\\Facades)\\\\", "^Livewire\\\\"]
+    },
+    {
+      "name": "infrastructure",
+      "paths": ["app/Modules/*/Infrastructure/**", "app/Shared/Infrastructure/**"],
+      "forbid": ["\\\\Presentation\\\\"]
+    },
+    {
+      "name": "presentation",
+      "paths": ["app/Modules/*/Presentation/**", "app/Shared/Presentation/**"],
+      "forbid": ["\\\\Infrastructure\\\\", "^Illuminate\\\\Support\\\\Facades\\\\DB$", "^Illuminate\\\\Database\\\\Eloquent\\\\"]
+    }
+  ]
+}

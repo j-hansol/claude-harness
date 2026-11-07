@@ -1,0 +1,40 @@
+{
+  "name": "claude-harness",
+  "owner": {
+    "name": "장성현",
+    "email": "pig492@gmail.com"
+  },
+  "description": "대형 프로젝트를 다수의 요청으로 진행하는 멀티 에이전트 개발 하네스 (PM → 기획 → 프로토타입 → UI/UX 검증 → 승인 → DB 설계·구현·테스트)",
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "공통(부모): PM 스킬(/core:init, /core:request, /core:develop, /core:status), 기획자·프로토타이퍼·UI/UX 검증자·테스트 에이전트, Axure형 프로토타입 플레이어, HANDOFF·클린 아키텍처 검사 훅"
+    },
+    {
+      "name": "laravel",
+      "source": "./plugins/laravel",
+      "description": "Laravel 13: 모듈형 클린 아키텍처 규칙, DB 설계(마이그레이션·Eloquent)·구현 에이전트, Pest Arch 테스트, /laravel:setup"
+    },
+    {
+      "name": "spring-boot",
+      "source": "./plugins/spring-boot",
+      "description": "Spring Boot 4: 헥사고날 클린 아키텍처 규칙, DB 설계(Flyway·JPA)·구현 에이전트, ArchUnit 테스트, /spring-boot:setup"
+    },
+    {
+      "name": "nextjs",
+      "source": "./plugins/nextjs",
+      "description": "Next.js 16 App Router: 서버/클라이언트 경계·캐시·Server Actions 규칙, DB 설계(Prisma/Drizzle)·구현 에이전트, /nextjs:setup"
+    },
+    {
+      "name": "react",
+      "source": "./plugins/react",
+      "description": "React 19 + Vite SPA: 모듈형 클린 아키텍처 규칙(TanStack Query, React Router), 구현 에이전트, /react:setup"
+    },
+    {
+      "name": "vue",
+      "source": "./plugins/vue",
+      "description": "Vue 3 + Vite SPA: Composition API·Pinia 기반 모듈형 클린 아키텍처 규칙, 구현 에이전트, /vue:setup"
+    }
+  ]
+}

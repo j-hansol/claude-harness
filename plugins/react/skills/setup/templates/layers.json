@@ -1,0 +1,26 @@
+{
+  "lang": "ts",
+  "extensions": [".ts", ".tsx", ".js", ".jsx", ".mjs"],
+  "rules": [
+    {
+      "name": "domain",
+      "paths": ["src/modules/*/domain/**", "src/shared/domain/**"],
+      "forbid": ["(^|/)(application|infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^react(-dom)?(/|$)", "^react-router", "^@tanstack/", "^axios$"]
+    },
+    {
+      "name": "application",
+      "paths": ["src/modules/*/application/**", "src/shared/application/**"],
+      "forbid": ["(^|/)(infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^react(-dom)?(/|$)", "^react-router", "^@tanstack/", "^axios$"]
+    },
+    {
+      "name": "infrastructure",
+      "paths": ["src/modules/*/infrastructure/**", "src/shared/infrastructure/**"],
+      "forbid": ["(^|/)presentation(/|$)", "^react(-dom)?(/|$)", "^react-router", "^(@/|src/)app/"]
+    },
+    {
+      "name": "presentation",
+      "paths": ["src/modules/*/presentation/**", "src/shared/presentation/**"],
+      "forbid": ["(^|/)infrastructure(/|$)", "^axios$"]
+    }
+  ]
+}

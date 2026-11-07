@@ -1,0 +1,12 @@
+{
+  "name": "laravel",
+  "version": "3.0.0",
+  "description": "Laravel 13 플랫폼 하네스 (core 상속): 모듈형 클린 아키텍처 규칙, DB 설계·구현 에이전트, Pest Arch 테스트, /laravel:setup",
+  "dependencies": [
+    "core"
+  ],
+  "author": {
+    "name": "장성현",
+    "email": "pig492@gmail.com"
+  }
+}

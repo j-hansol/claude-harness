@@ -1,0 +1,26 @@
+{
+  "lang": "java",
+  "extensions": [".java", ".kt"],
+  "rules": [
+    {
+      "name": "domain",
+      "paths": ["src/main/*/**/domain/**"],
+      "forbid": ["\\.(application|adapter|config)\\.", "^org\\.springframework\\.", "^jakarta\\.persistence\\.", "^com\\.fasterxml\\.jackson\\.", "^tools\\.jackson\\."]
+    },
+    {
+      "name": "application",
+      "paths": ["src/main/*/**/application/**"],
+      "forbid": ["\\.adapter\\.", "^org\\.springframework\\.(web|http|data)\\.", "^jakarta\\.(persistence|servlet)\\."]
+    },
+    {
+      "name": "adapter-in",
+      "paths": ["src/main/*/**/adapter/in/**"],
+      "forbid": ["\\.adapter\\.out\\."]
+    },
+    {
+      "name": "adapter-out",
+      "paths": ["src/main/*/**/adapter/out/**"],
+      "forbid": ["\\.adapter\\.in\\."]
+    }
+  ]
+}

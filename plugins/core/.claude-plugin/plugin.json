@@ -1,0 +1,9 @@
+{
+  "name": "core",
+  "version": "2.0.0",
+  "description": "모든 프로젝트 유형의 부모 하네스: PM 스킬(init/request/develop/status), 기획자·프로토타이퍼·UI/UX 검증자·테스트 에이전트, Axure형 프로토타입 플레이어, HANDOFF·클린 아키텍처 검사 훅",
+  "author": {
+    "name": "장성현",
+    "email": "pig492@gmail.com"
+  }
+}

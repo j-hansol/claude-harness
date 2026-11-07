@@ -1,0 +1,31 @@
+{
+  "lang": "ts",
+  "extensions": [".ts", ".tsx", ".js", ".jsx", ".mjs"],
+  "rules": [
+    {
+      "name": "domain",
+      "paths": ["src/modules/*/domain/**", "src/shared/domain/**"],
+      "forbid": ["(^|/)(application|infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^react(-dom)?(/|$)", "^next(/|$)", "^@prisma/", "^drizzle-orm", "^server-only$"]
+    },
+    {
+      "name": "application",
+      "paths": ["src/modules/*/application/**", "src/shared/application/**"],
+      "forbid": ["(^|/)(infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^react(-dom)?(/|$)", "^next(/|$)", "^@prisma/", "^drizzle-orm"]
+    },
+    {
+      "name": "infrastructure",
+      "paths": ["src/modules/*/infrastructure/**", "src/shared/infrastructure/**"],
+      "forbid": ["(^|/)presentation(/|$)", "^(@/|src/)app/", "^react(-dom)?(/|$)"]
+    },
+    {
+      "name": "presentation",
+      "paths": ["src/modules/*/presentation/**", "src/shared/presentation/**"],
+      "forbid": ["(^|/)infrastructure(/|$)", "^@prisma/", "^drizzle-orm"]
+    },
+    {
+      "name": "app-routes",
+      "paths": ["src/app/**"],
+      "forbid": ["(^|/)infrastructure(/|$)", "^@prisma/", "^drizzle-orm"]
+    }
+  ]
+}

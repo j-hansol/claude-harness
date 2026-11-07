@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <div id="pp-app">
+    <header id="pp-top">
+      <div class="pp-left">
+        <button id="pp-btn-pages" class="pp-icon" title="페이지 패널">&#9776;</button>
+        <span id="pp-project"></span>
+      </div>
+      <div class="pp-center">
+        <button id="pp-prev" class="pp-icon" title="이전 페이지">&#8249;</button>
+        <div id="pp-title"><span id="pp-page-title"></span><code id="pp-page-id"></code></div>
+        <button id="pp-next" class="pp-icon" title="다음 페이지">&#8250;</button>
+      </div>
+      <div class="pp-right">
+        <select id="pp-view" title="적응형 뷰"></select>
+        <select id="pp-scale" title="배율">
+          <option value="default">기본 크기</option>
+          <option value="width">너비에 맞춤</option>
+          <option value="fit">화면에 맞춤</option>
+        </select>
+        <select id="pp-role" title="역할"></select>
+        <button id="pp-btn-hot" class="pp-toggle" title="상호작용 영역 표시">핫스팟</button>
+        <button id="pp-btn-side" class="pp-toggle" title="노트·콘솔 패널">노트</button>
+        <button id="pp-btn-reset" class="pp-icon" title="변수와 상태 초기화">&#8634;</button>
+      </div>
+    </header>
+    <aside id="pp-pages">
+      <div class="pp-pane-head">
+        <span>페이지</span>
+        <span><button id="pp-expand" class="pp-mini" title="모두 펼치기">+</button><button id="pp-collapse" class="pp-mini" title="모두 접기">&minus;</button></span>
+      </div>
+      <div class="pp-tabs" id="pp-tree-tabs"><button data-view="menu">메뉴</button><button data-view="feature">기능</button></div>
+      <input id="pp-search" type="search" placeholder="페이지 검색">
+      <nav id="pp-tree"></nav>
+    </aside>
+    <main id="pp-stage"><div id="pp-frame"><div id="pp-canvas" class="wf"></div></div></main>
+    <aside id="pp-side">
+      <div class="pp-tabs" id="pp-side-tabs"><button data-tab="notes">노트</button><button data-tab="console">콘솔</button></div>
+      <div id="pp-side-body"></div>
+    </aside>
+  </div>
+  <div id="pp-toast"></div>
+  <script src="player.js"></script>
+  <script src="manifest.js"></script>
+</body>
+</html>

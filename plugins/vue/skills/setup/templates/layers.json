@@ -1,0 +1,26 @@
+{
+  "lang": "ts",
+  "extensions": [".ts", ".js", ".mjs", ".vue"],
+  "rules": [
+    {
+      "name": "domain",
+      "paths": ["src/modules/*/domain/**", "src/shared/domain/**"],
+      "forbid": ["(^|/)(application|infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^vue(/|$)", "^pinia", "^vue-router", "^@tanstack/", "^axios$"]
+    },
+    {
+      "name": "application",
+      "paths": ["src/modules/*/application/**", "src/shared/application/**"],
+      "forbid": ["(^|/)(infrastructure|presentation)(/|$)", "(^|/)composition(\\.ts)?$", "^vue(/|$)", "^pinia", "^vue-router", "^@tanstack/", "^axios$"]
+    },
+    {
+      "name": "infrastructure",
+      "paths": ["src/modules/*/infrastructure/**", "src/shared/infrastructure/**"],
+      "forbid": ["(^|/)presentation(/|$)", "^vue(/|$)", "^pinia", "^vue-router", "^(@/|src/)app/"]
+    },
+    {
+      "name": "presentation",
+      "paths": ["src/modules/*/presentation/**", "src/shared/presentation/**"],
+      "forbid": ["(^|/)infrastructure(/|$)", "^axios$"]
+    }
+  ]
+}
