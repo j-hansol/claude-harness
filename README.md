@@ -8,25 +8,37 @@
 
 | 플러그인 | 버전 | 대상 | 제공 에이전트 | DB 설계 |
 |---|---|---|---|---|
-| `core` | 2.0.0 | 모든 유형의 부모 | planner, prototyper, ux-reviewer, tester | - |
-| `laravel` | 3.0.0 | Laravel 13 | db-designer, implementer | 마이그레이션, Eloquent |
-| `spring-boot` | 1.0.0 | Spring Boot 4 | db-designer, implementer | Flyway, JPA |
-| `nextjs` | 1.0.0 | Next.js 16 App Router | db-designer, implementer | Prisma / Drizzle |
-| `react` | 1.0.0 | React 19 + Vite SPA | implementer | - |
-| `vue` | 1.0.0 | Vue 3 + Vite SPA | implementer | - |
+| `core` | 2.2.0 | 모든 유형의 부모 | planner, prototyper, ux-reviewer, tester | - |
+| `laravel` | 3.2.0 | Laravel 13 | db-designer, implementer | 마이그레이션, Eloquent |
+| `spring-boot` | 1.2.0 | Spring Boot 4 | db-designer, implementer | Flyway, JPA |
+| `nextjs` | 1.2.0 | Next.js 16 App Router | db-designer, implementer | Prisma / Drizzle |
+| `react` | 1.2.0 | React 19 + Vite SPA | implementer | - |
+| `vue` | 1.2.0 | Vue 3 + Vite SPA | implementer | - |
 
 플랫폼 플러그인은 모두 `core`에 의존합니다. 기획·프로토타입·검증·테스트는 `core`의 공통 에이전트를 그대로 쓰고(상속), DB 설계와 구현만 플랫폼별 에이전트가 맡습니다. 공통 tester는 앱의 플랫폼 규칙(`.claude/rules/<platform>.md`)에서 테스트 도구와 명령을 읽습니다.
 
 ## 설치
 
-매니페스트가 저장소 루트가 아니라 `claude/` 폴더에 있습니다.
+GitHub 저장소를 바로 마켓플레이스로 등록합니다. 저장소를 따로 받을 필요가 없습니다.
+
+```bash
+claude plugin marketplace add j-hansol/claude-harness
+```
+
+저장소가 바뀌면 다음 명령으로 최신 내용을 받습니다.
+
+```bash
+claude plugin marketplace update claude-harness
+```
+
+플러그인을 직접 고치며 쓰려면 저장소를 받아 로컬 폴더를 등록합니다.
 
 ```bash
 git clone https://github.com/j-hansol/claude-harness.git
 ```
 
 ```bash
-claude plugin marketplace add ./claude-harness/claude
+claude plugin marketplace add ./claude-harness
 ```
 
 `core`와 프로젝트에 쓰는 플랫폼 플러그인을 설치합니다. 백엔드와 프론트엔드가 나뉜 프로젝트라면 플랫폼 플러그인을 여러 개 설치합니다.
@@ -93,12 +105,34 @@ flowchart TD
 | 기능 분해 | `core:planner` (decompose) | opus | 요청 파일의 기능 분해 표, `project.md` |
 | 기능·화면 설계 | `core:planner` (spec) | opus | `features/F-xxx-<slug>/spec.md` |
 | 프로토타입 | `core:prototyper` | sonnet | `prototype/features/F-xxx.js` |
-| UI/UX 검증 | `core:ux-reviewer` | opus | `ux-review.md` |
+| UI/UX 검증 | `core:ux-reviewer` | sonnet | `ux-review.md` |
 | 요청 일치 확인·승인 | PM + 사람 | - | 요청 파일의 확인·승인 기록 |
 | 개발 계획 | PM | - | `runs/RUN-xxx.md` |
-| DB 설계 | `<platform>:db-designer` | opus | `db.md`, 마이그레이션 |
+| DB 설계 | `<platform>:db-designer` | sonnet | `db.md`, 마이그레이션 |
 | 구현 | `<platform>:implementer` | sonnet | 코드, `impl-<app>.md` |
 | 테스트 | `core:tester` (cases / run / regression) | sonnet | `test-cases.md`, `test-report.md` |
+
+### 진행 방식 (`profile`)
+
+`/core:init`에서 고르고, 나중에는 `.claude/harness.json`의 `profile`만 바꾸면 됩니다.
+
+| 단계 | `full` (기본, 대형 프로젝트) | `lite` (데모·소규모) |
+|---|---|---|
+| 분해·설계 | planner decompose 1회 + 기능별 spec | planner `mode: plan` 1회 |
+| 프로토타입 | 기능별 prototyper | prototyper 1회(화면 기능 전체) |
+| UI/UX 검증 | 기능별 ux-reviewer | 생략(PM 요청 일치 확인 + 사람의 승인) |
+| DB 설계 | db-designer | implementer가 함께 |
+| 테스트 | tester cases + run | implementer가 AC별 테스트 작성, tester run 1회 |
+| 회귀 테스트 | 전체 | 바뀐 모듈과 의존 기능 |
+| 기능당 서브에이전트 | 약 7개 이상 | 약 3개 |
+
+### 토큰 절약
+
+- 데모나 작은 앱은 `lite`로 진행합니다.
+- 규칙 문서(`.claude/rules/*.md`)는 자동으로 컨텍스트에 들어가므로 에이전트가 다시 읽지 않습니다. 플랫폼 규칙은 `paths` 조건으로 앱 파일을 다룰 때만 로드됩니다.
+- 테스트는 요약 출력(`php artisan test --compact`)으로 돌리고, 실패한 테스트만 다시 자세히 봅니다.
+- 상태가 모두 `docs/harness/`에 있으므로 `/core:request`가 끝나면 `/clear` 뒤 `/core:develop`으로 새 세션에서 시작해도 됩니다.
+- `/cost`, `/context`로 세션 사용량을 확인합니다.
 
 ### 대형 프로젝트 운영
 
@@ -155,6 +189,25 @@ interactions: {
 | Spring Boot | `<base>/<context>/` | `domain`, `application`, `adapter.in`, `adapter.out` + `config` |
 | Next.js / React / Vue | `src/modules/<context>/` | `domain`, `application`, `infrastructure`, `presentation` + `composition.ts` |
 
+## 멱등성
+
+상태를 바꾸는 입력 기능(생성, 제출, 결제, 상태 전이)은 같은 요청이 여러 번 와도 결과가 한 번 처리한 것과 같아야 합니다. 설계 → 구현 → 테스트가 같은 기준을 씁니다.
+
+| 단계 | 담당 | 하는 일 |
+|---|---|---|
+| 설계 | planner | API 계약의 쓰기 API마다 `멱등성` 열(`natural` / `unique` / `key`)과 중복 시 응답을 정하고, 중복 제출 AC를 둔다 |
+| 프로토타입 | prototyper | 제출 중 버튼 비활성 상태를 보여 준다 |
+| 구현 | implementer | 플랫폼 규칙의 "멱등성" 절대로 구현한다. 방식이 비어 있으면 `blocked` |
+| 테스트 | tester | 쓰기 FN마다 중복 제출 TC가 필수다(같은 요청 2회 → 리소스 1개, 같은 응답) |
+
+| 방식 | 대상 | 중복 시 |
+|---|---|---|
+| `natural` | PUT, DELETE, 상태 조건부 전이 | 같은 최종 상태 |
+| `unique` | 업무상 고유한 생성 | DB 고유 제약, 기존 리소스 반환 또는 409 |
+| `key` | 그 밖의 POST | `Idempotency-Key` 헤더. 같은 키는 첫 응답 재생, 다른 본문 422, 처리 중 409 |
+
+Laravel은 `/laravel:setup`이 `app/Shared`에 `IdempotencyStore` 포트, DB 구현, `idempotent` 라우트 미들웨어, `idempotency_keys` 마이그레이션과 테스트를 설치합니다. 다른 플랫폼은 규칙 문서의 방법대로 처음 필요한 기능에서 만들고 재사용합니다.
+
 ## 에이전트 인계
 
 하네스 에이전트는 응답 끝에 HANDOFF 블록을 반환합니다. 블록 없이 끝내면 `core`의 `SubagentStop` 훅이 종료를 막습니다.
@@ -173,7 +226,7 @@ issues: <문제 또는 none>
 ## 저장소 구조
 
 ```
-claude/
+claude-harness/
 ├── .claude-plugin/marketplace.json
 └── plugins/
     ├── core/

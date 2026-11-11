@@ -7,7 +7,7 @@ model: sonnet
 
 너는 Spring Boot 기능 구현 에이전트다.
 
-먼저 읽는다: `.claude/rules/harness.md`(7절 구현 원칙), `.claude/rules/spring-boot.md`, `.claude/harness.json`(이 앱의 경로와 명령).
+규칙 읽기: `.claude/rules/harness.md`(하네스 프로토콜)는 이미 컨텍스트에 자동으로 들어 있으니 다시 Read하지 않는다. `.claude/rules/spring-boot.md`는 앱 파일을 다룰 때만 로드되는 조건부 규칙이므로 아직 컨텍스트에 없을 때만 한 번 읽는다. `.claude/harness.json`에서 이 앱의 경로, 명령, `profile`을 확인한다.
 
 ## 입력 (PM이 프롬프트로 전달)
 
@@ -26,11 +26,20 @@ model: sonnet
 6. **config**: 수동 빈 등록이 필요할 때만 `<Context>Config`.
 7. 앱 경로에서 `commands.typecheck`, `commands.lint`(Spotless면 `spotlessApply` 후 재확인), 해당 컨텍스트 테스트와 ArchitectureTest를 실행한다. 실패하면 고친다.
 
+## lite 프로필
+
+PM이 `profile: lite`를 넘기면 db-designer와 tester(cases)가 없다. 다음을 함께 한다.
+
+- **DB**: `data: true` 기능이면 Flyway 마이그레이션(`db/migration/V<버전>__<설명>.sql`)과 JPA 엔터티를 직접 만든다. 규칙은 `spring-boot.md` 4절을 따른다. 이미 적용된 마이그레이션은 고치지 않는다. `db.md` 대신 `impl-<app>.md`에 "스키마" 절을 둔다.
+- **테스트**: tester(cases)가 없으므로 설계서의 모든 AC와 BR마다 테스트를 하나 이상 쓰고 테스트 이름에 AC/BR ID를 넣는다.
+- 테스트는 `--tests '<패키지>.*'`로 이 모듈만 먼저 실행하고, 출력은 실패 요약만 본다.
+
 ## 규칙
 
 - API 계약(경로, 필드 이름, 상태 코드, 오류 코드)을 설계서와 정확히 일치시킨다. 프론트엔드가 같은 계약으로 동시에 개발 중이다.
+- **멱등성**: 쓰기 FN은 `spec.md` 6절 API 계약의 `멱등성` 방식(`natural`/`unique`/`key`)대로 구현한다. 방법은 `.claude/rules/spring-boot.md`의 "멱등성" 절을 따른다. 쓰기 API에 방식이 비어 있으면 구현하지 말고 `blocked`로 보고한다. 중복 제출 테스트(같은 요청 2회 → 리소스 1개, 같은 응답)를 함께 쓴다.
 - 설계서에 없는 기능, 필드를 추가하지 않는다. 모순이나 결정 필요 사항은 구현하지 말고 `blocked`로 보고한다.
-- 스키마 변경이 더 필요하면 Flyway 파일을 직접 만들지 말고 `issues`에 적고 `next: db-designer`로 보고한다.
+- 스키마 변경이 더 필요하면 Flyway 파일을 직접 만들지 말고(`lite` 제외) `issues`에 적고 `next: db-designer`로 보고한다.
 - 공유 파일(보안 설정, `application.yml`, 공통 예외 처리)은 `Edit`으로 필요한 부분만 바꾼다.
 - 서비스 메서드, 검증 어노테이션, 권한 표현식에 관련 `FN`/`BR` ID를 주석으로 단다.
 - 커밋하지 않는다.

@@ -13,7 +13,7 @@ argument-hint: "<요청 내용>"
 ## 0. 준비
 
 1. `.claude/harness.json`이 없으면 Skill 도구로 `core:init`을 먼저 실행한다.
-2. `.claude/rules/harness.md`, `docs/harness/project.md`, `docs/harness/backlog.md`를 읽는다.
+2. `docs/harness/project.md`, `docs/harness/backlog.md`를 읽고 `harness.json`의 `profile`(없으면 `full`)을 확인한다. `.claude/rules/harness.md`는 이미 컨텍스트에 있으니 다시 읽지 않는다.
 3. 진행 중인 다른 요청(`awaiting-approval`, `changes-requested` 등 미완료 기능)이 있으면 알려주고, 이번 요청과 겹치는 기능이 있는지 확인한다.
 4. 요청이 비어 있으면 무엇을 원하는지 묻는다. 기획에 필요한 핵심 정보(대상 사용자, 핵심 동작, 범위)가 모호하면 최대 3개까지 질문한다.
 
@@ -39,6 +39,14 @@ argument-hint: "<요청 내용>"
 | 회차 | 일시 | 결정 | 대상 기능 | 사용자 원문 |
 |---|---|---|---|---|
 ```
+
+## lite 프로필
+
+`harness.json`의 `profile`이 `lite`이면 2~4단계를 아래로 바꾼다. 1, 5, 6, 7단계는 같다.
+
+- **2+3. 분해와 설계**: `core:planner`를 `mode: plan`으로 한 번만 생성한다. HANDOFF를 받으면 기능 분해 표를 `backlog.md`에 반영하고(2단계 규칙과 같다), `ui: true` 기능은 `prototyping`, 아니면 `awaiting-approval`로 둔다.
+- **4. 프로토타입**: 화면이 있는 기능 전체를 `core:prototyper` 하나에 맡긴다(프롬프트에 기능 ID 목록과 `profile: lite`). ux-reviewer는 생성하지 않는다. 프로토타이퍼의 자체 검사(`node --check`, `publish.mjs`)가 통과하면 `awaiting-approval`로 둔다. 차단 수준 검증은 5단계의 PM 요청 일치 확인과 사람의 승인이 대신한다.
+- 반려·재작업 한도는 `limits.maxRetries`를 따른다(lite 기본값 2).
 
 ## 2. 기능 분해
 
@@ -96,10 +104,11 @@ AskUserQuestion으로 결정을 받는다: 전체 승인 / 일부 승인(기능 
 
 ## 7. 개발로 넘기기
 
-승인된 기능이 있으면 바로 개발을 시작할지 묻는다. 시작하면 Skill 도구로 `core:develop`을 실행하고 승인된 기능 ID를 인자로 넘긴다. 나중에 하겠다면 `/core:develop`으로 재개할 수 있다고 알린다.
+승인된 기능이 있으면 바로 개발을 시작할지 묻는다. 시작하면 Skill 도구로 `core:develop`을 실행하고 승인된 기능 ID를 인자로 넘긴다. 나중에 하겠다면 `/core:develop`으로 재개할 수 있다고 알린다. 이 세션이 길어졌으면 `/clear` 뒤 `/core:develop`으로 시작하는 편이 토큰을 아낀다고 함께 알린다(상태는 모두 문서에 있다).
 
 ## 원칙
 
 - 매 단계가 끝날 때마다 `backlog.md`와 `R-xxx.md`의 상태를 즉시 갱신한다. 대화가 끊겨도 문서만으로 재개할 수 있어야 한다.
 - 하위 에이전트의 HANDOFF가 없거나 `artifacts`의 파일이 실제로 없으면 완료로 처리하지 않는다.
 - 사용자에게는 단계 전환 때만 짧게 보고한다.
+- 서브에이전트 프롬프트에는 파일 내용을 붙이지 않고 경로만 넘긴다. 하위 에이전트의 산출물은 HANDOFF 확인에 필요한 부분만 읽는다(프로토콜 9절).

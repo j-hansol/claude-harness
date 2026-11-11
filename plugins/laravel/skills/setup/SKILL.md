@@ -29,7 +29,7 @@ argument-hint: "<app id>"
 
 ```json
 "agents": { "db": "laravel:db-designer", "impl": "laravel:implementer" },
-"commands": { "test": "php artisan test", "lint": "vendor/bin/pint --test", "typecheck": "vendor/bin/phpstan analyse", "dev": "composer run dev" },
+"commands": { "test": "php artisan test --compact", "lint": "vendor/bin/pint --test", "typecheck": "vendor/bin/phpstan analyse", "dev": "composer run dev" },
 "layers": <templates/layers.json 내용>
 ```
 
@@ -47,6 +47,20 @@ argument-hint: "<app id>"
 5. `app/Shared/SharedServiceProvider.php` — `TransactionManager` 바인딩, `bootstrap/providers.php`에 등록
 6. `bootstrap/app.php`의 `withExceptions`에 `DomainException` → Problem Details JSON(`type`, `title`, `status`, `detail`, `code`) 변환을 추가한다(API 요청일 때). 상태 코드는 예외 클래스의 매핑 또는 기본 422.
 7. `<templates>/ArchitectureTest.php` → `tests/Arch/ArchitectureTest.php`
+8. 멱등성 골격(`.claude/rules/laravel.md` "멱등성" 절). `<templates>/idempotency/`의 파일을 그대로 복사한다.
+
+   | 원본 | 대상 |
+   |---|---|
+   | `IdempotencyStore.php` | `app/Shared/Application/Ports/IdempotencyStore.php` |
+   | `IdempotencyConflict.php`, `IdempotencyKeyMismatch.php` | `app/Shared/Application/Exceptions/` |
+   | `DatabaseIdempotencyStore.php` | `app/Shared/Infrastructure/Idempotency/DatabaseIdempotencyStore.php` |
+   | `EnsureIdempotency.php` | `app/Shared/Presentation/Http/Middleware/EnsureIdempotency.php` |
+   | `create_idempotency_keys_table.php` | `php artisan make:migration create_idempotency_keys_table`로 만든 파일의 내용을 이 파일로 바꾼다 |
+   | `IdempotencyTest.php` | `tests/Feature/Shared/IdempotencyTest.php` (`tests/Pest.php`가 Feature에 이미 `RefreshDatabase`를 쓰면 파일의 `uses()` 줄을 지운다) |
+
+   - `SharedServiceProvider`에 `$this->app->singleton(IdempotencyStore::class, DatabaseIdempotencyStore::class);`를 추가한다.
+   - `bootstrap/app.php`의 `withMiddleware`에 `$middleware->alias(['idempotent' => EnsureIdempotency::class]);`를 `Edit`으로 추가한다.
+   - `routes/console.php`에 만료 키 정리를 추가한다: `Schedule::call(fn (IdempotencyStore $store) => $store->purgeExpired())->daily();`
 
 모두 `declare(strict_types=1);`, `final`을 적용한다.
 
@@ -59,4 +73,4 @@ argument-hint: "<app id>"
 
 ## 6. 검증
 
-앱 경로에서 `php artisan test --filter=Arch`(Pest가 있으면)와 `vendor/bin/pint --test`를 실행해 결과를 보고한다. 실패해도 고치지 말고 결과만 알린다(기존 코드의 위반일 수 있다).
+앱 경로에서 `php artisan test --compact --filter='Arch|Idempotency'`(Pest가 있으면)와 `vendor/bin/pint --test`를 실행해 결과를 보고한다. 실패해도 고치지 말고 결과만 알린다(기존 코드의 위반일 수 있다).

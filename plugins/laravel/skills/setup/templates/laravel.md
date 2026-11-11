@@ -82,10 +82,22 @@ tests/Unit/Modules/<Context>/  tests/Feature/Modules/<Context>/  tests/Arch/
 | e2e | Pest browser 테스트 또는 Playwright (설정된 경우) | `tests/Browser/` | 화면 흐름 |
 
 - 테스트 이름에 TC ID를 넣는다: `it('F-012-TC4 검색어가 2자 미만이면 422를 반환한다', ...)`
-- 명령: `php artisan test` (병렬: `--parallel`), 정적 검사 `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`(설치된 경우)
+- 명령: `php artisan test --compact` (병렬: `--parallel`, 실패 상세는 `--filter=<테스트>`로 다시 실행), 정적 검사 `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`(설치된 경우)
 
 ## 6. 보안
 
 - 권한은 Policy/Gate로 구현하고 설계서의 권한 표와 1:1로 맞춘다. 컨트롤러·Livewire에서 `authorize`.
 - Mass assignment 방지(`$fillable`), 출력 이스케이프(`{{ }}`), CSRF(웹), rate limiting(`RateLimiter`).
 - 비밀값은 `.env`, 이름만 `.env.example`에 추가한다.
+
+## 7. 멱등성
+
+쓰기 FN은 `spec.md` 6절 `멱등성` 열의 방식대로 구현한다(방식 정의는 `.claude/rules/harness.md` 7절). 공통 코드는 setup이 `app/Shared`에 설치한다.
+
+- **`key` (JSON API)**: 라우트에 `->middleware('idempotent')`를 붙인다. 키 검사, 동시 요청 409, 본문 불일치 422, 응답 재생은 `EnsureIdempotency`가 한다. 컨트롤러는 따로 처리하지 않는다.
+- **`key` (Livewire 제출)**: Livewire 액션은 HTTP 미들웨어를 거치지 않는다. 컴포넌트가 `mount()`에서 `$this->submissionKey = (string) Str::uuid()`를 만들어 입력 DTO에 넣고, 유스케이스가 `IdempotencyStore` 포트로 감싼다: `$this->idempotency->run('<유스케이스>|'.$userId, $dto->idempotencyKey, hash('sha256', serialize($dto->payload())), fn () => ...)`. 성공하면 키를 새로 만든다.
+- **`unique`**: 마이그레이션에 고유 인덱스를 둔다(db-designer, lite면 implementer). 리포지토리는 `firstOrCreate`/`upsert`를 쓰고, 고유 제약 위반(`UniqueConstraintViolationException`)은 Infrastructure에서 도메인 예외로 바꾼다. 설계서가 200이면 기존 리소스를 반환하고, 409면 오류 코드를 반환한다.
+- **`natural`**: 상태 전이는 조건부 갱신(`->where('status', 'pending')->update([...])`의 영향 행 수 확인) 또는 트랜잭션 안의 `lockForUpdate()`로 한다. 이미 목표 상태면 같은 결과를 돌려준다.
+- **부작용**: 메일, 외부 결제, 이벤트 발행은 멱등 범위 안(같은 `run` 콜백 또는 같은 트랜잭션의 커밋 이후, `afterCommit`)에서 한 번만 실행한다. 큐 작업은 `ShouldBeUnique`(`uniqueId()`에 업무 키), 리스너는 처리 여부를 확인한 뒤 실행한다. 외부 결제 API가 멱등 키를 받으면 같은 키를 넘긴다.
+- **화면**: 제출 버튼에 `wire:loading.attr="disabled"`(`wire:target`으로 해당 액션 지정). Blade 폼은 처리 후 `redirect()`(PRG).
+- **테스트**: 쓰기 FN마다 같은 요청 2회 → 행 1개·같은 응답 테스트를 쓴다. `key`면 `postJson(..., headers: ['Idempotency-Key' => ...])`로 두 번 보낸다.

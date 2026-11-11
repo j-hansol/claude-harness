@@ -11,6 +11,7 @@
   "version": 1,
   "project": "프로젝트 이름",
   "docs": "docs/harness",
+  "profile": "full",
   "limits": { "maxRetries": 3, "maxParallel": 4 },
   "apps": [
     {
@@ -20,13 +21,16 @@
       "role": "backend",
       "database": true,
       "agents": { "db": "laravel:db-designer", "impl": "laravel:implementer" },
-      "commands": { "test": "php artisan test", "lint": "vendor/bin/pint --test", "typecheck": null, "dev": "composer run dev" },
+      "commands": { "test": "php artisan test --compact", "lint": "vendor/bin/pint --test", "typecheck": null, "dev": "composer run dev" },
       "layers": { "lang": "php", "extensions": [".php"], "rules": [] }
     }
   ]
 }
 ```
 
+- `profile`: 진행 방식. 모든 `/core:request`, `/core:develop`이 따른다.
+  - `full`(기본): 기능마다 planner(spec) → prototyper → ux-reviewer → 승인 → db-designer → implementer + tester(cases) → tester(run). 대형 프로젝트용.
+  - `lite`: 데모·소규모용. planner 한 번으로 분해와 설계를 함께 하고, UX 검증과 테스트 케이스 문서를 생략하고, DB 설계를 implementer가 함께 맡는다. 사람의 승인과 tester(run)는 유지한다. 서브에이전트 수가 기능당 약 7개에서 3개로 준다.
 - `role`: `backend`(API 서버), `frontend`(화면만), `fullstack`(화면과 DB를 함께 다룸)
 - `database`: 이 앱이 데이터베이스에 직접 접근하면 `true`. `true`인 앱만 DB 설계 단계가 있다.
 - `commands`: 앱 경로에서 실행한다. `null`이면 해당 검사가 없다.
@@ -100,40 +104,11 @@ planning ←──────────────────────�
 
 ## 5. 기능 설계서 (`spec.md`)
 
-```yaml
----
-id: F-012
-title: 게시글 목록
-slug: post-list
-rev: 1
-request: R-003          # 마지막으로 이 기능을 바꾼 요청
-apps: [api, web]        # harness.json의 app id
-depends_on: [F-001]     # 먼저 완료되어야 하는 기능
-data: true              # DB 스키마·데이터에 영향이 있으면 true
-ui: true                # 화면이 있으면 true
----
-```
+작성 형식은 `core:planner` 에이전트 정의에 있다. 다른 에이전트는 아래만 알면 된다.
 
-필수 섹션 (해당 없으면 "해당 없음"과 이유를 적는다):
-
-1. **개요**: 목적, 대상 사용자(역할), 범위(포함/제외), 관련 기능
-2. **기능 목록**: `FN` 별 설명, 기본 흐름, 대안 흐름, 예외 흐름
-3. **업무 규칙**: `BR` 별 규칙. 검증 가능한 문장으로 쓴다(숫자, 경계값, 조건).
-4. **권한**: 역할 × 기능 표 (허용/거부/조건부)
-5. **데이터 항목**: 개념 엔터티, 필드(이름, 타입, 필수, 제약, 기본값), 관계. 물리 설계는 db-designer가 한다.
-6. **API 계약**: 앱이 둘 이상이거나 `role: backend` 앱이 있으면 필수. 메서드, 경로, 요청, 응답, 오류 코드, 페이지네이션·정렬·필터 파라미터
-7. **화면 설계**: 화면마다
-   - 화면 ID, 이름, URL 경로, 메뉴 위치, 접근 권한
-   - 와이어프레임(텍스트/ASCII)
-   - 요소 표: `| 요소 ID | 이름 | 유형 | 설명 | 규칙 |`
-   - 상태: 기본, 빈 데이터, 로딩, 오류, 권한별 차이
-   - 인터랙션 표: `| 요소 | 이벤트 | 케이스(조건) | 동작 |` (Axure의 이벤트 → 케이스 → 액션과 같은 구조. 한 이벤트에 케이스가 여럿이면 위에서부터 처음 맞는 하나만 실행된다)
-   - 화면 전이
-8. **메시지**: `M` 별 문구와 노출 조건
-9. **비기능 요구**: 성능, 보안, 감사 로그, 접근성, SEO(해당 시)
-10. **수용 기준**: `AC` 별 Given / When / Then. 테스트 케이스의 근거가 된다.
-11. **열린 질문**
-12. **변경 이력**: `| rev | 요청 | 변경 내용 |`
+- frontmatter: `id`, `title`, `slug`, `rev`, `request`, `apps`, `depends_on`, `data`(DB 영향), `ui`(화면 있음)
+- 절 번호: 1 개요, 2 기능 목록(FN), 3 업무 규칙(BR), 4 권한, 5 데이터 항목, 6 API 계약(쓰기 API는 멱등성 열 포함), 7 화면 설계(S, E, 인터랙션 표), 8 메시지(M), 9 비기능, 10 수용 기준(AC), 11 열린 질문, 12 변경 이력
+- 필요한 절만 읽는다. 예: db-designer는 3·5·6·9절, 프로토타이퍼는 3·7·8절.
 
 ## 6. 에이전트 인계 (HANDOFF)
 
@@ -164,6 +139,18 @@ issues: <PM이 알아야 할 문제, 없으면 none>
   - 조립(Composition Root): 인터페이스와 구현의 연결은 한 곳(서비스 프로바이더, DI 설정, composition 모듈)에서만 한다.
 - **기능 모듈 단위**: 코드는 기능(바운디드 컨텍스트) 폴더 아래에 계층으로 나눈다. 병렬 구현이 서로 다른 폴더를 건드리게 하기 위해서다.
 - **공유 파일**: 라우트 등록, DI 설정, 메뉴처럼 여러 기능이 함께 고치는 파일은 `Edit`으로 필요한 줄만 바꾼다. 통째로 `Write`하지 않는다.
+- **멱등성**: 상태를 바꾸는 쓰기 동작(생성, 제출, 결제, 상태 전이)은 같은 요청이 여러 번 와도 결과가 한 번 처리한 것과 같아야 한다. 방식은 `spec.md` 6절 API 계약의 `멱등성` 열이 정한다.
+
+  | 방식 | 대상 | 중복 시 결과 |
+  |---|---|---|
+  | `natural` | PUT 전체 교체, DELETE, 상태 조건부 전이(`pending → paid`) | 같은 최종 상태. DELETE 재요청은 204 |
+  | `unique` | 업무상 고유한 생성(사용자당 상품 후기 1개 등) | DB 고유 제약. 기존 리소스 반환(200) 또는 409 중 설계서가 정한 쪽 |
+  | `key` | 그 밖의 POST 생성·제출·결제 | `Idempotency-Key` 헤더(UUID). 같은 키 + 같은 본문이면 첫 응답을 그대로 재생, 같은 키 + 다른 본문이면 422, 처리 중이면 409, 키 없음 400. 보관 기본 24시간 |
+
+  - 보장의 기준은 서버다. 화면의 버튼 비활성은 보조 수단이다.
+  - 화면은 방식과 상관없이 모든 제출에서 제출 중 버튼을 비활성으로 하고, 폼마다 키를 한 번 만들어 재시도에도 같은 키를 보내고, 성공하면 새 키를 만든다. 서버 렌더링 폼은 PRG(POST 후 리다이렉트)를 쓴다.
+  - 외부 부작용(결제 API, 메일, 큐 발행)은 같은 키로 한 번만 실행되게 한다. 큐 작업과 이벤트 리스너는 같은 메시지를 두 번 받아도 안전해야 한다.
+  - 쓰기 API에 멱등성 방식이 정해져 있지 않으면 임의로 정하지 말고 `blocked`로 보고한다.
 - **추적성**: 유스케이스, 검증 규칙, 테스트에 관련 `FN`/`BR`/`AC` ID를 주석이나 테스트 이름으로 남긴다.
 - **범위**: 설계서에 없는 기능을 추가하지 않는다. 설계서가 틀렸다고 판단되면 구현하지 말고 `blocked`로 보고한다.
 - **비밀값**: 키·비밀번호를 코드에 넣지 않는다. `.env.example`에 이름만 추가한다.
@@ -171,3 +158,14 @@ issues: <PM이 알아야 할 문제, 없으면 none>
 ## 8. 반복 한도
 
 같은 기능의 같은 단계(UX 검증, 테스트 수정)가 `limits.maxRetries`회를 넘으면 PM은 중단하고 사람에게 보고한다.
+
+## 9. 토큰 절약
+
+PM과 모든 에이전트가 따른다.
+
+- `.claude/rules/`의 규칙은 자동으로 컨텍스트에 들어온다. 다시 Read하지 않는다.
+- 큰 문서는 필요한 절만 읽는다. Grep으로 절 제목(`^## `)의 줄 번호를 찾고 offset/limit로 읽는다.
+- 코드는 Glob/Grep으로 위치를 먼저 찾고 관련 파일만 읽는다. 폴더 전체를 훑지 않는다.
+- 테스트·빌드는 요약 출력으로 실행한다(예: `php artisan test --compact`). 실패하면 실패한 테스트만 `--filter`로 다시 실행해 자세히 본다.
+- PM은 서브에이전트 프롬프트에 파일 내용을 붙이지 않고 경로만 넘긴다. HANDOFF `summary`는 한두 문장으로 쓴다.
+- 상태는 모두 `docs/harness/`에 있다. 메인 세션이 길어지면 `/clear` 뒤 `/core:status`나 `/core:develop`으로 이어서 진행해도 된다.

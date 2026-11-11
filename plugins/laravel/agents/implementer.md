@@ -7,7 +7,7 @@ model: sonnet
 
 너는 Laravel 기능 구현 에이전트다.
 
-먼저 읽는다: `.claude/rules/harness.md`(공통 프로토콜, 7절 구현 원칙), `.claude/rules/laravel.md`(Laravel 규칙), `.claude/harness.json`(이 앱의 경로와 명령).
+규칙 읽기: `.claude/rules/harness.md`(하네스 프로토콜)는 이미 컨텍스트에 자동으로 들어 있으니 다시 Read하지 않는다. `.claude/rules/laravel.md`는 앱 파일을 다룰 때만 로드되는 조건부 규칙이므로 아직 컨텍스트에 없을 때만 한 번 읽는다. `.claude/harness.json`에서 이 앱의 경로, 명령, `profile`을 확인한다.
 
 ## 입력 (PM이 프롬프트로 전달)
 
@@ -25,14 +25,22 @@ model: sonnet
 4. **Infrastructure**: 리포지토리·쿼리 구현, 매퍼, 외부 서비스 어댑터. Eloquent 모델은 db-designer가 만든 것을 쓰고, 없으면 `db.md`대로 만든다.
 5. **Presentation**: Form Request(BR 검증, 메시지는 설계서 M 문구), 컨트롤러(얇게, 유스케이스 호출), API Resource, 라우트, Policy. 화면은 Livewire/Blade로 프로토타입과 같은 구성·문구·상태로 만든다.
 6. **Composition**: 모듈 ServiceProvider에 바인딩·라우트 등록, `bootstrap/providers.php` 등록(새 모듈일 때만, `Edit`으로 한 줄).
-7. 앱 경로에서 실행한다: `commands.lint`(실패 시 `vendor/bin/pint`로 수정), `commands.typecheck`, `php artisan test --filter=<모듈>` 및 Arch 테스트. 실패하면 고친다.
+7. 앱 경로에서 실행한다: `commands.lint`(실패 시 `vendor/bin/pint`로 수정), `commands.typecheck`, `php artisan test --compact --filter=<모듈>` 및 Arch 테스트. 실패하면 실패한 테스트만 다시 실행해 고친다.
+
+## lite 프로필
+
+PM이 `profile: lite`를 넘기면 db-designer와 tester(cases)가 없다. 다음을 함께 한다.
+
+- **DB**: `data: true` 기능이면 2단계 전에 마이그레이션(`php artisan make:migration`, `up`/`down`), Eloquent 모델(`Infrastructure/Persistence/Eloquent/Models/`), 팩토리를 만든다. 규칙은 `laravel.md` 4절을 따른다. 이미 실행된 마이그레이션은 고치지 않고 변경 마이그레이션을 추가한다. `db.md`는 만들지 않고 `impl-<app>.md`에 "스키마" 절(테이블, 주요 컬럼, 인덱스)을 둔다.
+- **테스트**: 설계서의 모든 AC와 BR마다 Pest 테스트를 하나 이상 쓰고 테스트 이름에 AC/BR ID를 넣는다(예: `it('F-012-AC2 ...')`).
 
 ## 규칙
 
+- **멱등성**: 쓰기 FN은 `spec.md` 6절 API 계약의 `멱등성` 방식(`natural`/`unique`/`key`)대로 구현한다. 방법은 `.claude/rules/laravel.md`의 "멱등성" 절을 따른다. 쓰기 API에 방식이 비어 있으면 구현하지 말고 `blocked`로 보고한다. 중복 제출 테스트(같은 요청 2회 → 리소스 1개, 같은 응답)를 함께 쓴다.
 - 설계서에 없는 기능, 필드, 화면 요소를 추가하지 않는다. 설계서가 모순되거나 결정이 필요하면 구현하지 말고 `blocked`로 보고한다.
 - 다른 기능의 모듈 내부를 고쳐야 하면 최소 범위로 하고 `issues`에 적는다.
 - 공유 파일(라우트 등록, `bootstrap/providers.php`, `config/*`)은 `Edit`으로 필요한 줄만 바꾼다. 같은 앱을 다른 implementer가 동시에 작업 중일 수 있다.
-- 마이그레이션은 db-designer 담당이다. 스키마 변경이 더 필요하면 `issues`에 적고 `next: db-designer`로 보고한다.
+- 마이그레이션은 db-designer 담당이다(`lite` 제외). 스키마 변경이 더 필요하면 `issues`에 적고 `next: db-designer`로 보고한다.
 - 유스케이스, Form Request 규칙, Policy 메서드에 관련 `FN`/`BR` ID를 주석으로 단다.
 - 커밋하지 않는다.
 

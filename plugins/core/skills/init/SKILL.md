@@ -48,10 +48,16 @@ claude plugin install <platform>@claude-harness
 `.claude/harness.json`을 작성한다. 형식은 `.claude/rules/harness.md` 1절을 따른다. 이 단계에서는 `id`, `path`, `platform`, `role`, `database`만 채운다. `agents`, `commands`, `layers`는 다음 단계의 setup 스킬이 채운다.
 
 ```json
-{ "version": 1, "project": "<이름>", "docs": "docs/harness", "limits": { "maxRetries": 3, "maxParallel": 4 }, "apps": [ ... ] }
+{ "version": 1, "project": "<이름>", "docs": "docs/harness", "profile": "full", "limits": { "maxRetries": 3, "maxParallel": 4 }, "apps": [ ... ] }
 ```
 
 프로젝트 이름은 `$ARGUMENTS`, 없으면 저장소 폴더 이름을 쓴다.
+
+진행 방식(`profile`)을 AskUserQuestion으로 묻는다. 차이는 `.claude/rules/harness.md` 1절에 있다.
+- `full`: 대형 프로젝트. 기능마다 기획·프로토타입·UX 검증·DB 설계·테스트 케이스를 따로 진행한다. 토큰을 많이 쓴다.
+- `lite`: 데모·소규모. 서브에이전트를 기능당 약 3개로 줄인다. `lite`면 `limits.maxRetries`를 2로 쓴다.
+
+나중에 바꾸려면 `harness.json`의 `profile`만 고치면 된다.
 
 ## 4. 플랫폼 설정
 

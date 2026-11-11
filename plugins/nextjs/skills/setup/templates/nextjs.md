@@ -85,3 +85,16 @@ src/
 - 서버 비밀값은 `NEXT_PUBLIC_` 없이 서버에서만 읽는다. `.env.example`에 이름만.
 - Server Action은 공개 엔드포인트와 같다고 보고 인증·권한·입력 검증을 매번 한다.
 - `dangerouslySetInnerHTML` 금지(불가피하면 sanitize). 외부 이미지 도메인은 `images.remotePatterns`에 명시.
+
+## 7. 멱등성
+
+쓰기 FN은 `spec.md` 6절 `멱등성` 열의 방식대로 구현한다(방식 정의는 `.claude/rules/harness.md` 7절).
+
+- **`key`**: 처음 필요한 기능에서 공통 코드를 만들고 이후 기능은 재사용한다.
+  - `src/shared/application/ports/idempotency-store.ts` — `run<T>(scope, key, requestHash, work: () => Promise<T>)`, `forget`, `purgeExpired`
+  - `src/shared/infrastructure/idempotency-store.ts` — ORM의 `idempotency_keys` 테이블(`(scope, key)` 고유). `processing` 행을 먼저 insert하고 완료 후 결과를 저장한다. 작업이 실패하면 행을 지운다.
+  - Route Handler는 `Idempotency-Key` 헤더를, Server Action은 폼의 hidden 필드 `idempotencyKey`를 읽어 포트로 감싼다. 키 없음 400, 처리 중 409, 본문 불일치 422. 실패 결과는 저장하지 않는다.
+- **`unique`**: DB 고유 제약 + 고유 위반 오류(Prisma `P2002` 등)를 infrastructure에서 도메인 오류로 변환한다.
+- **`natural`**: 상태 전이는 조건부 update(`where: { id, status: 'pending' }`)의 영향 행 수로 확인한다.
+- **화면**: 폼 컴포넌트가 `crypto.randomUUID()`로 키를 한 번 만들어 hidden 필드로 보내고 성공 후 새로 만든다. 제출 버튼은 `useActionState`의 `pending`(또는 `useFormStatus`)으로 비활성.
+- **테스트**: 쓰기 FN마다 같은 요청 2회 → 행 1개·같은 결과 테스트.

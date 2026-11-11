@@ -91,3 +91,16 @@ src/test/java/<base>/architecture/ArchitectureTest.java
 - 비밀값은 환경 변수·외부 설정. `application.yml`에는 플레이스홀더만.
 - SQL은 파라미터 바인딩(JPQL/Criteria/`JdbcClient` 파라미터). 문자열 연결 금지.
 - CORS, CSRF 정책은 앱 역할(API/화면)에 맞게 `SecurityFilterChain`에서 명시한다.
+
+## 7. 멱등성
+
+쓰기 FN은 `spec.md` 6절 `멱등성` 열의 방식대로 구현한다(방식 정의는 `.claude/rules/harness.md` 7절).
+
+- **`key`**: 처음 필요한 기능에서 공통 코드를 만들고 이후 기능은 재사용한다.
+  - `shared/application/port/out/IdempotencyStore` — `run(scope, key, requestHash, Supplier<T>)`, `forget`, `purgeExpired`
+  - `shared/adapter/out/persistence` — `idempotency_keys` 테이블(Flyway, `(scope, key)` 고유, `request_hash`, `status`, `response`, `expires_at`). `processing` 행을 먼저 insert(고유 제약 위반이면 재생 또는 409)하고 완료 후 응답을 저장한다. 작업이 예외로 끝나면 행을 지운다.
+  - `shared/adapter/in/web` — `Idempotency-Key` 헤더를 읽어 포트를 호출하는 필터(`OncePerRequestFilter` + `ContentCachingRequestWrapper`/`ContentCachingResponseWrapper`)를 `key` 방식 경로에만 등록한다. 키 없음 400, 처리 중 409, 본문 불일치 422(Problem Details). 2xx가 아닌 응답은 저장하지 않는다.
+- **`unique`**: 고유 제약 + `DataIntegrityViolationException`을 adapter.out에서 도메인 예외로 변환한다. 설계서가 200이면 기존 리소스를 반환한다.
+- **`natural`**: 상태 전이는 JPA `@Version` 낙관적 락 또는 조건부 `UPDATE ... WHERE status = :from`의 영향 행 수로 확인한다.
+- **부작용**: 이벤트·메일은 `@TransactionalEventListener(phase = AFTER_COMMIT)`에서 한 번만, 메시지 소비자는 처리 이력으로 중복을 거른다.
+- **테스트**: 쓰기 FN마다 같은 요청 2회 → 행 1개·같은 응답 테스트(MockMvc/`WebTestClient`).

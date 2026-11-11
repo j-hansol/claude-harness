@@ -1,6 +1,6 @@
 {
   "name": "spring-boot",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Spring Boot 4 플랫폼 하네스 (core 상속): 헥사고날 클린 아키텍처 규칙, Flyway·JPA DB 설계·구현 에이전트, ArchUnit 테스트, /spring-boot:setup",
   "dependencies": [
     "core"
