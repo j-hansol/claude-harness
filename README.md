@@ -8,12 +8,12 @@
 
 | 플러그인 | 버전 | 대상 | 제공 에이전트 | DB 설계 |
 |---|---|---|---|---|
-| `core` | 2.2.0 | 모든 유형의 부모 | planner, prototyper, ux-reviewer, tester | - |
-| `laravel` | 3.2.0 | Laravel 13 | db-designer, implementer | 마이그레이션, Eloquent |
+| `core` | 2.3.0 | 모든 유형의 부모 | planner, prototyper, ux-reviewer, tester | - |
+| `laravel` | 3.3.0 | Laravel 13 | db-designer, implementer | 마이그레이션, Eloquent |
 | `spring-boot` | 1.2.0 | Spring Boot 4 | db-designer, implementer | Flyway, JPA |
-| `nextjs` | 1.2.0 | Next.js 16 App Router | db-designer, implementer | Prisma / Drizzle |
-| `react` | 1.2.0 | React 19 + Vite SPA | implementer | - |
-| `vue` | 1.2.0 | Vue 3 + Vite SPA | implementer | - |
+| `nextjs` | 1.3.0 | Next.js 16 App Router | db-designer, implementer | Prisma / Drizzle |
+| `react` | 1.3.0 | React 19 + Vite SPA | implementer | - |
+| `vue` | 1.3.0 | Vue 3 + Vite SPA | implementer | - |
 
 플랫폼 플러그인은 모두 `core`에 의존합니다. 기획·프로토타입·검증·테스트는 `core`의 공통 에이전트를 그대로 쓰고(상속), DB 설계와 구현만 플랫폼별 에이전트가 맡습니다. 공통 tester는 앱의 플랫폼 규칙(`.claude/rules/<platform>.md`)에서 테스트 도구와 명령을 읽습니다.
 
@@ -156,9 +156,10 @@ flowchart TD
 | 이벤트 → 케이스(If / Else If) → 액션, `[[식]]` | 같은 구조 (`interactions`) |
 | 동적 패널 상태와 애니메이션, 라이트박스, 마스터, 전역 변수 | 같음 |
 | 빈 곳을 클릭하면 상호작용 영역이 잠깐 강조됨 | 같음 |
-| URL `#p=<페이지>`, `&c=1`(사이드바 없이 보기) | 같음 (+ 페이지 파라미터) |
-| 위젯 기본 스타일 | Axure 기본 위젯 라이브러리와 비슷한 회색조 와이어프레임 |
-| Publish / Share | `node docs/harness/prototype/publish.mjs` → `published/index.html` 파일 하나로 묶어 전달 |
+| URL `#p=<페이지>`, `&c=1`(사이드바 없이 보기) | 같음 (+ 페이지 파라미터, `&f=wire|design` 보기) |
+| 위젯 기본 스타일 | **와이어프레임** 보기: Axure 기본 위젯 라이브러리와 비슷한 회색조 / **디자인** 보기: `design.css` 토큰으로 색·글꼴·모서리·그림자 적용 |
+| 아이콘, 이미지 | 내장 SVG 아이콘(`wf-icon`, 35종), 이미지 위젯(`wf-img`: 설명·비율, `assets/` 실제 이미지) |
+| Publish / Share | `node docs/harness/prototype/publish.mjs` → `published/index.html` 파일 하나로 묶어 전달(이미지 인라인, 대비비 검사) |
 
 기능마다 `features/F-xxx.js` 파일 하나에 페이지, 노트, 인터랙션을 정의합니다. 플레이어(`player.js`)는 외부 라이브러리 없이 동작합니다.
 
@@ -172,6 +173,20 @@ interactions: {
   }
 }
 ```
+
+### 디자인
+
+prototyper가 첫 화면 기능에서 프로젝트의 디자인을 제안합니다. 사람은 승인 때 디자인 보기로 확인하고 수정을 요청합니다.
+
+| 산출물 | 내용 |
+|---|---|
+| `docs/harness/prototype/design.css` | 디자인 토큰(색 역할, 글꼴, 크기 단계, 모서리, 그림자, 간격)의 단일 출처 |
+| `docs/harness/design.md` | 콘셉트와 근거, 색 역할표와 대비비, 이미지·아이콘 가이드, 변경 이력 |
+
+- 기능 파일에는 색을 직접 쓰지 않고 위젯 클래스와 토큰만 씁니다. 디자인이 한 곳에 모이고 기능 파일이 작게 유지됩니다.
+- 외부 웹폰트와 이미지 URL은 쓰지 않습니다. 사용자가 준 로고·사진은 `prototype/assets/`에 둡니다.
+- `publish.mjs`가 글자/배경 대비비를 검사해 WCAG AA(4.5:1) 미만이면 경고합니다.
+- 구현 단계에서 implementer가 같은 토큰을 앱 테마(Tailwind v4 `@theme` 또는 CSS 변수)로 옮겨, 승인된 프로토타입과 실제 화면의 모양을 맞춥니다.
 
 ## 클린 아키텍처 강제
 

@@ -15,6 +15,7 @@ model: sonnet
 - `docs/harness/features/F-xxx-<slug>/spec.md` — 구현의 기준. 이 앱에 해당하는 FN, BR, API 계약, 화면
 - `db.md` (있으면) — 스키마, 마이그레이션, Eloquent 모델 위치
 - 화면이 있으면 승인된 프로토타입 `docs/harness/prototype/features/F-xxx.js` — 화면 구성, 문구, 상태, 인터랙션을 그대로 따른다
+- 디자인 토큰 `docs/harness/prototype/design.css`(`.wf[data-fidelity="design"]` 블록)와 `docs/harness/design.md` — 화면 모양의 기준. `.claude/rules/laravel.md` 8절대로 앱 테마에 옮겨 쓴다
 - 재작업이면 `test-report.md`의 실패 항목
 
 ## 작업 순서

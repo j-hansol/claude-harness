@@ -101,3 +101,16 @@ tests/Unit/Modules/<Context>/  tests/Feature/Modules/<Context>/  tests/Arch/
 - **부작용**: 메일, 외부 결제, 이벤트 발행은 멱등 범위 안(같은 `run` 콜백 또는 같은 트랜잭션의 커밋 이후, `afterCommit`)에서 한 번만 실행한다. 큐 작업은 `ShouldBeUnique`(`uniqueId()`에 업무 키), 리스너는 처리 여부를 확인한 뒤 실행한다. 외부 결제 API가 멱등 키를 받으면 같은 키를 넘긴다.
 - **화면**: 제출 버튼에 `wire:loading.attr="disabled"`(`wire:target`으로 해당 액션 지정). Blade 폼은 처리 후 `redirect()`(PRG).
 - **테스트**: 쓰기 FN마다 같은 요청 2회 → 행 1개·같은 응답 테스트를 쓴다. `key`면 `postJson(..., headers: ['Idempotency-Key' => ...])`로 두 번 보낸다.
+
+## 8. 디자인 토큰
+
+화면은 승인된 프로토타입의 디자인 토큰(`docs/harness/prototype/design.css`의 `.wf[data-fidelity="design"]` 블록)을 그대로 쓴다. 의도는 `docs/harness/design.md`에 있다.
+
+- **첫 화면 기능**이 테마를 만든다. 이후 기능은 재사용하고, `design.css`가 바뀌었으면 테마도 같은 값으로 고친다.
+  - Tailwind v4(`resources/css/app.css`에 `@import "tailwindcss"`)면 `@theme`에 옮긴다: `--wf-primary` → `--color-primary`, `--wf-on-primary` → `--color-on-primary`, `--wf-surface` → `--color-surface`, `--wf-text` → `--color-text`, `--wf-muted` → `--color-muted`, `--wf-border` → `--color-border`, `--wf-bg` → `--color-bg`, 상태색도 같은 규칙. `--wf-font` → `--font-sans`, `--wf-radius*` → `--radius-*`, `--wf-shadow` → `--shadow-card`.
+  - Tailwind가 없으면 `resources/css/tokens.css`에 `:root { --color-primary: …; }`로 두고 `app.css`에서 가져온다.
+  - 테마 파일 맨 위에 "출처: docs/harness/prototype/design.css"를 주석으로 남긴다.
+- Blade·Livewire는 토큰 클래스(`bg-primary text-on-primary`, `rounded-card`)만 쓴다. `bg-[#2f5bea]` 같은 임의 값과 인라인 `style`의 색은 쓰지 않는다.
+- 위젯 대응: `wf-btn primary` → 주요 버튼 컴포넌트, `wf-card` → 카드, `wf-alert error` → 오류 알림. 반복되는 모양은 Blade 컴포넌트(`resources/views/components/`)로 만들어 재사용한다.
+- 아이콘: 프로토타입의 `data-icon` 이름을 따른다. Blade Icons 계열 패키지가 있으면 같은 의미의 아이콘을, 없으면 인라인 SVG Blade 컴포넌트(`<x-icon name="search" />`)를 쓴다.
+- 이미지: 프로토타입의 비율(`r-4x3` 등)을 `aspect-[4/3] object-cover`로 맞추고 `alt`에 `data-alt` 내용을 쓴다. `assets/`의 로고·사진은 `public/` 또는 `resources/images/`로 옮긴다.

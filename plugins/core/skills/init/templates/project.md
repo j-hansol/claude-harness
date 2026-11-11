@@ -31,6 +31,7 @@
 - 삭제: (소프트 삭제 여부)
 - 공통 메시지 톤:
 - 공통 UI: (레이아웃, 버튼 위치, 확인 대화상자 사용 기준)
+- 디자인: `docs/harness/design.md`(콘셉트, 색·글꼴), 토큰은 `docs/harness/prototype/design.css`
 
 ## 6. 정보 구조(IA)
 

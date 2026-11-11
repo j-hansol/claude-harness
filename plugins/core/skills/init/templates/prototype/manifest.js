@@ -8,6 +8,7 @@ Proto.config({
   title: '{{PROJECT}}',
   home: null,                 // 첫 페이지 ID. null이면 첫 번째로 정의된 페이지
   align: 'center',            // 페이지 정렬: 'center' | 'left'
+  fidelity: 'design',         // 기본 보기: 'design'(design.css 적용) | 'wire'(회색조 와이어프레임)
   roles: ['guest', 'user', 'admin'],
   roleVar: 'role',
   vars: { role: 'guest' },

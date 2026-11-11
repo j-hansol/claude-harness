@@ -77,3 +77,14 @@ src/
 - `unique`/`natural` 방식은 헤더를 보내지 않는다. 설계서가 정한 200/409 응답을 그대로 처리한다.
 - MSW 모킹도 계약대로 같은 키 재요청에 첫 응답을, 본문 불일치에 422를 돌려준다.
 - 테스트: 버튼을 빠르게 두 번 눌러도 요청이 한 번만 가는지, 재시도에 같은 키가 쓰이는지 컴포넌트 테스트로 확인한다.
+
+## 6. 디자인 토큰
+
+화면은 승인된 프로토타입의 디자인 토큰(`docs/harness/prototype/design.css`의 `.wf[data-fidelity="design"]` 블록)을 그대로 쓴다. 의도는 `docs/harness/design.md`에 있다.
+
+- **첫 화면 기능**이 테마를 만든다. 이후 기능은 재사용하고, `design.css`가 바뀌었으면 테마도 같은 값으로 고친다.
+  - Tailwind v4면 전역 CSS(`src/assets/main.css`(또는 프로젝트의 전역 CSS))의 `@theme`에 옮긴다: `--wf-primary` → `--color-primary`, `--wf-on-primary` → `--color-on-primary`, `--wf-surface`·`--wf-text`·`--wf-muted`·`--wf-border`·`--wf-bg`와 상태색도 같은 규칙. `--wf-font` → `--font-sans`, `--wf-radius*` → `--radius-*`, `--wf-shadow` → `--shadow-card`.
+  - Tailwind가 없으면 `src/shared/presentation/styles/tokens.css`에 `:root { --color-primary: …; }`로 두고 앱 진입점에서 가져온다.
+  - 테마 파일 맨 위에 "출처: docs/harness/prototype/design.css"를 주석으로 남긴다.
+- 컴포넌트는 토큰 클래스나 `var(--color-…)`만 쓴다. 임의 hex 값을 쓰지 않는다. 반복되는 모양(버튼, 카드, 알림)은 `src/shared/presentation/ui/`의 공용 컴포넌트로 만든다.
+- 아이콘은 프로토타입의 `data-icon` 이름을 따른다(프로젝트에 아이콘 패키지가 있으면 같은 의미의 아이콘). 이미지는 같은 비율(`aspect-ratio`, `object-fit: cover`)과 `data-alt` 내용의 `alt`를 쓴다. `assets/`의 파일은 `src/assets/` 또는 `public/`으로 옮긴다.

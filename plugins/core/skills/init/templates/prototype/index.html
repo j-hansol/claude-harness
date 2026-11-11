@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prototype</title>
   <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="design.css">
 </head>
 <body>
   <div id="pp-app">
@@ -19,6 +20,10 @@
         <button id="pp-next" class="pp-icon" title="다음 페이지">&#8250;</button>
       </div>
       <div class="pp-right">
+        <select id="pp-fidelity" title="보기: 와이어프레임(구조) / 디자인(색·글꼴·이미지)">
+          <option value="wire">와이어프레임</option>
+          <option value="design">디자인</option>
+        </select>
         <select id="pp-view" title="적응형 뷰"></select>
         <select id="pp-scale" title="배율">
           <option value="default">기본 크기</option>

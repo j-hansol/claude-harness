@@ -30,11 +30,11 @@ Proto.feature('F-000', '예시: 게시판', function (P) {
       <div data-master="app-header"></div>
       <div class="wf-row between">
         <h1>게시글</h1>
-        <button class="wf-btn primary" data-note="E4" data-if="vars.role !== 'guest'">글쓰기</button>
+        <button class="wf-btn primary" data-note="E4" data-if="vars.role !== 'guest'"><i class="wf-icon" data-icon="edit"></i>글쓰기</button>
       </div>
       <div class="wf-row" style="margin-bottom:12px">
         <div class="wf-field" style="margin:0"><input data-note="E1" placeholder="검색어"><div class="wf-err" hidden></div></div>
-        <button class="wf-btn" data-note="E2">검색</button>
+        <button class="wf-btn" data-note="E2"><i class="wf-icon" data-icon="search"></i>검색</button>
       </div>
       <div data-panel="list" data-default="filled" data-note="E3">
         <div data-state="filled">
@@ -110,7 +110,7 @@ Proto.feature('F-000', '예시: 게시판', function (P) {
     html: (ctx) => {
       const p = posts.find((x) => String(x.id) === String(ctx.params.id));
       return `<div data-master="app-header"></div>` + (p
-        ? `<h1>${p.title}</h1><p class="wf-muted">${p.author} · ${p.date}</p><div class="wf-placeholder">본문 영역</div><p></p>`
+        ? `<h1>${p.title}</h1><p class="wf-muted">${p.author} · ${p.date}</p><div class="wf-img r-16x9" data-alt="본문 대표 이미지 16:9"></div><p>본문 영역</p><p></p>`
         : `<div class="wf-alert error">게시글을 찾을 수 없습니다.</div>`) +
         `<button class="wf-btn" data-note="E1">목록</button>`;
     },

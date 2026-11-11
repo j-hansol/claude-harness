@@ -41,7 +41,7 @@ claude plugin install <platform>@claude-harness
 | `<templates>/harness-rules.md` | `.claude/rules/harness.md` | 하네스 프로토콜 |
 | `<templates>/project.md` | `docs/harness/project.md` | `{{PROJECT}}`, `{{APPS}}` 치환 |
 | `<templates>/backlog.md` | `docs/harness/backlog.md` | |
-| `<templates>/prototype/` 전체 | `docs/harness/prototype/` | `manifest.js`의 `{{PROJECT}}` 치환 |
+| `<templates>/prototype/` 전체 | `docs/harness/prototype/` | `manifest.js`의 `{{PROJECT}}` 치환. `design.css`(빈 디자인 토큰) 포함, `assets/.gitkeep` 생성 |
 
 `docs/harness/requests/`, `docs/harness/features/`, `docs/harness/runs/` 폴더를 만든다(빈 폴더에는 `.gitkeep`).
 
@@ -75,7 +75,8 @@ claude plugin install <platform>@claude-harness
 - 새 요청: `/core:request <요청>` → 기획·프로토타입·검증·승인
 - 개발: `/core:develop [기능 ID…]` → 종속성 순서로 DB 설계·구현·테스트
 - 현황: `/core:status`
-- 프로토타입: `docs/harness/prototype/index.html` (더블클릭으로 열림)
+- 프로토타입: `docs/harness/prototype/index.html` (더블클릭으로 열림, 와이어프레임/디자인 보기 전환)
+- 디자인: `docs/harness/design.md`, 토큰 `docs/harness/prototype/design.css` (구현 테마의 기준)
 ```
 
 ## 6. 보고

@@ -1,0 +1,72 @@
+/*
+ * 디자인 토큰 — 이 프로젝트 디자인의 단일 출처. prototyper가 관리한다.
+ *
+ * - 디자인 보기(상단 바 "디자인", URL &f=design)에서만 적용된다. 와이어프레임 보기는 player.css의 회색조다.
+ * - 의도와 근거는 docs/harness/design.md에 적는다. 값을 바꾸면 design.md 변경 이력에도 적는다.
+ * - 구현 에이전트가 이 값을 앱의 테마(Tailwind @theme, CSS 변수)로 옮긴다. 토큰 이름을 바꾸지 않는다.
+ * - 기능 파일(features/*.js)에는 색·글꼴을 직접 쓰지 않는다. 위젯 클래스와 이 토큰만 쓴다.
+ * - 외부 웹폰트·이미지 URL을 쓰지 않는다(file://로 열리고 파일 하나로 퍼블리시된다).
+ * - 대비비: 글자/배경 쌍(--wf-text/--wf-surface, --wf-on-primary/--wf-primary 등)은 4.5:1 이상.
+ *   publish.mjs가 검사해 미달이면 경고한다.
+ *
+ * 아직 디자인이 정해지지 않았다. 첫 화면 기능의 prototyper가 아래 블록을 값으로 채운다.
+ * 값의 예는 참고용이다. 프로젝트의 대상 사용자와 서비스 성격에 맞게 정한다.
+ * 쓸 수 있는 토큰 전체와 와이어프레임 기본값은 player.css의 `.wf { ... }` 블록에 있다.
+ */
+.wf[data-fidelity="design"] {
+  /* 글꼴 (시스템 글꼴 스택만)
+  --wf-font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --wf-font-size: 14px;
+  --wf-line: 1.6;
+  --wf-h1: 30px;
+  --wf-h2: 22px;
+  --wf-h3: 18px;
+  --wf-small: 12px;
+  --wf-weight-bold: 700;
+  */
+
+  /* 색 역할
+  --wf-bg: #f7f8fa;            페이지 배경
+  --wf-surface: #ffffff;       카드·입력·표 배경
+  --wf-subtle: #f1f3f5;        표 머리·비활성 배경
+  --wf-text: #1f2328;          본문
+  --wf-muted: #5c6670;         보조 글자
+  --wf-border: #d0d7de;        기본 테두리
+  --wf-border-soft: #e6e9ed;   카드 등 옅은 테두리
+  --wf-primary: #2f5bea;       주요 동작
+  --wf-on-primary: #ffffff;    primary 위 글자
+  --wf-secondary: #1f2328;
+  --wf-on-secondary: #ffffff;
+  --wf-success: #1a7f37;
+  --wf-warning: #9a6700;
+  --wf-danger: #cf222e;
+  --wf-on-danger: #ffffff;
+  --wf-focus: #2f5bea;
+  --wf-overlay: rgba(15, 23, 42, .45);
+  */
+
+  /* 형태
+  --wf-radius: 8px;            버튼
+  --wf-radius-card: 12px;      카드
+  --wf-radius-input: 8px;      입력, 페이지 번호
+  --wf-radius-box: 8px;        이미지, 알림, 대화상자
+  --wf-radius-pill: 999px;     배지
+  --wf-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 2px 8px rgba(15, 23, 42, .06);
+  --wf-shadow-dialog: 0 12px 32px rgba(15, 23, 42, .18);
+  --wf-control-h: 40px;        버튼·입력 높이
+  --wf-gap: 8px;               기본 간격(4/8 배수)
+  --wf-pad: 32px;              페이지 여백
+  */
+
+  /* 이미지 자리 표시
+  --wf-img-bg: linear-gradient(135deg, #e8eefc, #f6f8ff);
+  --wf-img-fg: #9fb3f3;
+  */
+}
+
+/* 위젯별 디자인 보정. 토큰만으로 표현하기 어려운 것만 여기에 둔다. 예:
+.wf[data-fidelity="design"] .wf-card,
+.wf[data-fidelity="design"] .wf-box { border-color: var(--wf-border-soft); }
+.wf[data-fidelity="design"] .wf-nav { background: var(--wf-surface); box-shadow: var(--wf-shadow); }
+.wf[data-fidelity="design"] .wf-btn.primary:hover { filter: brightness(.95); }
+*/

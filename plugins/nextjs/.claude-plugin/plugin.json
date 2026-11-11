@@ -1,6 +1,6 @@
 {
   "name": "nextjs",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Next.js 16 App Router 플랫폼 하네스 (core 상속): 서버/클라이언트 경계·캐시·Server Actions를 포함한 모듈형 클린 아키텍처 규칙, Prisma/Drizzle DB 설계·구현 에이전트, /nextjs:setup",
   "dependencies": [
     "core"

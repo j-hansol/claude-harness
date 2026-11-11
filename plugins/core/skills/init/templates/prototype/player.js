@@ -2,6 +2,7 @@
  * Prototype Player — Axure RP의 HTML Publish 결과물처럼 동작하는 프로토타입 뷰어.
  *  - 페이지 패널(사이트맵), 노트 패널(페이지 노트·위젯 노트·푸트노트), 콘솔(변수·패널 상태·인터랙션 기록)
  *  - 적응형 뷰, 배율(기본/너비/화면 맞춤), 핫스팟 표시, 이전/다음 페이지, #p=<페이지>&c=1 URL
+ *  - 보기 전환: 와이어프레임(회색조) / 디자인(design.css 토큰), #...&f=wire|design. 내장 아이콘(wf-icon), 이미지 위젯(wf-img)
  *  - 인터랙션: 이벤트 → 케이스(조건) → 액션, [[식]] 표현식, 동적 패널 상태와 애니메이션, 마스터, 라이트박스
  * 서버 없이 index.html을 더블클릭해 연다(file://). 외부 라이브러리를 쓰지 않는다.
  * 이 파일은 수정하지 않는다. 화면은 features/*.js, 공통 영역은 masters.js에 정의한다.
@@ -31,6 +32,45 @@
   const EVENT_NAMES = { onLoad: '페이지 로드', onClick: '클릭', onDoubleClick: '더블클릭', onChange: '값 변경', onInput: '입력', onFocus: '포커스', onBlur: '포커스 해제', onSubmit: '제출', onMouseEnter: '마우스 진입', onMouseLeave: '마우스 이탈' };
   const ACTION_NAMES = { go: '링크 열기', back: '뒤로', setState: '패널 상태 설정', show: '표시', hide: '숨김', toggle: '표시 전환', setText: '텍스트 설정', setValue: '값 설정', setVar: '변수 설정', open: '라이트박스 열기', close: '닫기', wait: '대기', toast: '메시지', alert: '경고창', enable: '활성화', disable: '비활성화', focus: '포커스', scrollTo: '스크롤', error: '오류 표시', clearErrors: '오류 지우기', fire: '이벤트 발생', call: '스크립트 실행', refresh: '새로고침' };
   const STORE = 'proto:' + location.pathname;
+  // 내장 아이콘: <i class="wf-icon" data-icon="search"></i>. 24×24 선 아이콘, currentColor로 그린다.
+  const ICONS = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    cart: '<path d="M3 4h2l2 11h11l2-8H6.5"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
+    star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    'chevron-down': '<path d="M6 9l6 6 6-6"/>',
+    'chevron-right': '<path d="M9 6l6 6-6 6"/>',
+    check: '<path d="M5 12l5 5L19 7"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+    sort: '<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/>',
+    home: '<path d="M3 11l9-7 9 7v9H5v-9"/><path d="M10 20v-6h4v6"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  };
+  const FIDELITY = ['wire', 'design'];
 
   // ---------- 유틸 ----------
   const $ = (s, r) => (r || document).querySelector(s);
@@ -328,6 +368,7 @@
       c.insertAdjacentHTML('afterbegin', '<div class="wf-alert error">현재 역할 <b>' + esc(role) + '</b>은(는) 이 페이지에 접근할 수 없습니다. 허용 역할: ' + esc(page.roles.join(', ')) + '</div>');
     }
     expandMasters(c, 0);
+    decorate(c);
     $$('[data-master]', c).forEach((root) => attachIx(root, S.masters[root.dataset.master], '마스터 ' + root.dataset.master, false));
     attachIx(c, page, id, true);
     $$(LEGACY, c).forEach((e) => e.setAttribute('data-pp-hot', ''));
@@ -350,6 +391,25 @@
     }
     renderSide(); renderTree();
   }
+  // 아이콘과 이미지 위젯을 채운다.
+  function decorate(root) {
+    $$('.wf-icon[data-icon]', root).forEach((e) => {
+      const p = ICONS[e.dataset.icon];
+      if (!p) { fail('아이콘 없음: ' + e.dataset.icon + ' (사용 가능: ' + Object.keys(ICONS).join(', ') + ')'); return; }
+      e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    });
+    $$('.wf-img[data-src]', root).forEach((e) => {
+      if (e.classList.contains('has-src')) return;
+      const img = document.createElement('img');
+      img.src = e.dataset.src; img.alt = e.dataset.alt || '';
+      img.onerror = () => { e.classList.remove('has-src'); img.remove(); fail('이미지를 열 수 없습니다: ' + e.dataset.src); };
+      e.classList.add('has-src'); e.appendChild(img);
+    });
+  }
+  function applyFidelity() {
+    canvas().dataset.fidelity = S.fidelity;
+    const sel = $('#pp-fidelity'); if (sel) sel.value = S.fidelity;
+  }
   function after() { bind(); renderSide(); }
   function hashFor(id, params) {
     return 'p=' + encodeURIComponent(id) + Object.keys(params || {}).map((k) => '&' + k + '=' + encodeURIComponent(params[k])).join('');
@@ -369,7 +429,8 @@
     } else q = parsePairs(h);
     const id = q.p;
     if (q.c === 1) { $('#pp-app').classList.add('no-pages', 'no-side'); }
-    delete q.p; delete q.c; delete q.g;
+    if (FIDELITY.indexOf(q.f) >= 0 && q.f !== S.fidelity) { S.fidelity = q.f; pref('fidelity', q.f); applyFidelity(); }
+    delete q.p; delete q.c; delete q.g; delete q.f;
     S.params = q;
     render(id || S.config.home || S.order[0]);
   }
@@ -650,6 +711,9 @@
     $('#pp-view').innerHTML = '<option value="auto">뷰: 자동</option>' + views.map((v) => '<option value="' + esc(v.id) + '">뷰: ' + esc(v.name) + ' (' + v.width + ')</option>').join('');
     $('#pp-view').value = pref('view') || 'auto';
     $('#pp-scale').value = pref('scale') || 'default';
+    S.fidelity = [pref('fidelity'), S.config.fidelity].find((f) => FIDELITY.indexOf(f) >= 0) || 'wire';
+    applyFidelity();
+    if ($('#pp-fidelity')) $('#pp-fidelity').onchange = function () { S.fidelity = this.value; pref('fidelity', this.value); applyFidelity(); log('보기 변경: ' + (this.value === 'design' ? '디자인' : '와이어프레임')); setTimeout(layout, 0); };
 
     $('#pp-btn-pages').onclick = () => { app.classList.toggle('no-pages'); pref('pages', app.classList.contains('no-pages') ? '0' : '1'); syncButtons(); setTimeout(layout, 0); };
     $('#pp-btn-side').onclick = () => { app.classList.toggle('no-side'); pref('side', app.classList.contains('no-side') ? '0' : '1'); syncButtons(); setTimeout(layout, 0); };
